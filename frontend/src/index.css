@@ -1,0 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+  --font-sans: 'Outfit', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+  
+  /* Luxury Color Palette (100-Crore Organic Brand) */
+  --primary: 140 45% 10%;       /* Luxury Deep Forest Charcoal (#0a1d11) */
+  --primary-light: 140 25% 22%; /* Deep Olive Green */
+  --primary-glow: 140 40% 95%;  /* Elegant Sage Silk */
+  --accent: 38 86% 45%;         /* Gilded Liquid Amber Gold (#c47d12) */
+  --accent-glow: 38 100% 96%;   /* Soft Honey Glaze */
+  
+  --bg-warm: 38 28% 98.5%;      /* Premium Champagne Silk Background (#faf9f5) */
+  --bg-white: 0 0% 100%;
+  --card-bg: 0 0% 100%;
+  --border: 38 15% 88%;         /* Ultra-fine sand border */
+  
+  --text-main: 210 24% 12%;     /* Graphite Slate Text (#171e24) */
+  --text-muted: 210 10% 44%;    /* Soft Graphite */
+  
+  /* Shadows representing luxury elevation */
+  --shadow-sm: 0 2px 12px rgba(10, 29, 17, 0.03);
+  --shadow-md: 0 8px 30px rgba(10, 29, 17, 0.05);
+  --shadow-lg: 0 20px 50px rgba(10, 29, 17, 0.08);
+  
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --transition-smooth: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body, #root {
+  width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: hsl(var(--bg-warm));
+  color: hsl(var(--text-main));
+  line-height: 1.65;
+  letter-spacing: 0.015em;
+}
+
+/* Custom Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--bg-warm));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.15);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary) / 0.35);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* Luxury Card Layouts */
+.card-premium {
+  background-color: hsl(var(--card-bg));
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-smooth);
+  overflow: hidden;
+  position: relative;
+}
+
+.card-premium:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+  border-color: hsl(var(--primary) / 0.15);
+}
+
+/* Subtle Shimmer for skeletons */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.loading-skeleton {
+  background: linear-gradient(90deg, 
+    hsl(var(--text-muted) / 0.05) 25%, 
+    hsl(var(--text-muted) / 0.1) 37%, 
+    hsl(var(--text-muted) / 0.05) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.fade-in {
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Drawer overlays */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(10, 29, 17, 0.45);
+  backdrop-filter: blur(10px);
+  z-index: 10000;
+  opacity: 0;
+  animation: overlayFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes overlayFadeIn {
+  to { opacity: 1; }
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 460px;
+  background-color: hsl(var(--bg-white));
+  box-shadow: var(--shadow-lg);
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  border-left: 1px solid hsl(var(--border) / 0.7);
+  animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideIn {
+  to { transform: translateX(0); }
+}
+
+/* Fine-line buttons and inputs */
+.input-premium {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-sm);
+  background-color: hsl(var(--bg-warm) / 0.4);
+  font-size: 0.95rem;
+  color: hsl(var(--text-main));
+  transition: var(--transition-smooth);
+}
+
+.input-premium:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  background-color: hsl(var(--bg-white));
+  box-shadow: 0 0 0 4px hsl(var(--primary-glow));
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--bg-white));
+  padding: 14px 28px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid hsl(var(--primary));
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 14px hsl(var(--primary) / 0.12);
+}
+
+.btn-primary:hover {
+  background-color: hsl(var(--primary-light));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px hsl(var(--primary) / 0.2);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: transparent;
+  color: hsl(var(--primary));
+  border: 1.5px solid hsl(var(--primary));
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  letter-spacing: 0.02em;
+}
+
+.btn-secondary:hover {
+  background-color: hsl(var(--primary-glow));
+  transform: translateY(-1px);
+}
+
+/* Category Chips */
+.badge-category {
+  background-color: hsl(var(--primary-glow));
+  color: hsl(var(--primary));
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: inline-block;
+  border: 1px solid hsl(var(--primary) / 0.08);
+}
+
+/* Mobile Bottom Sheet Drawer Overrides */
+@media (max-width: 768px) {
+  .drawer {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 85vh !important;
+    border-left: none !important;
+    border-top: 1px solid hsl(var(--border) / 0.8) !important;
+    border-radius: 24px 24px 0 0 !important;
+    transform: translateY(100%);
+    animation: slideUpSheet 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideUpSheet {
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  /* iOS Drag handle affordance pill */
+  .mobile-drag-handle {
+    width: 40px;
+    height: 4px;
+    background-color: hsl(var(--text-muted) / 0.25);
+    border-radius: 99px;
+    margin: 10px auto 0;
+    flex-shrink: 0;
+  }
+}
+
