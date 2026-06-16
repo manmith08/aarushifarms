@@ -8,9 +8,34 @@ type Bindings = {
   DATABASE_URL: string;
   ADMIN_PASSCODE: string;
   BUCKET: R2Bucket;
+  R2_PUBLIC_URL?: string;
 };
 
 const app = new Hono<{ Bindings: Bindings }>();
+
+// Helper to resolve absolute R2 URL
+const getR2Url = (key: string, c: any) => {
+  const env = c.env;
+  if (env.R2_PUBLIC_URL) {
+    const base = env.R2_PUBLIC_URL.endsWith('/') ? env.R2_PUBLIC_URL.slice(0, -1) : env.R2_PUBLIC_URL;
+    return `${base}/${key}`;
+  }
+  const origin = new URL(c.req.url).origin;
+  return `${origin}/api/images/${key}`;
+};
+
+// Helper to extract key from R2 URL
+const getR2KeyFromUrl = (url: string | null, env: any) => {
+  if (!url) return '';
+  if (url.includes('/api/images/')) {
+    return url.split('/api/images/')[1];
+  }
+  if (env.R2_PUBLIC_URL && url.startsWith(env.R2_PUBLIC_URL)) {
+    const base = env.R2_PUBLIC_URL.endsWith('/') ? env.R2_PUBLIC_URL : `${env.R2_PUBLIC_URL}/`;
+    return url.replace(base, '');
+  }
+  return '';
+};
 
 // Enable CORS for frontend local development and production Pages domain
 app.use('*', cors({
@@ -137,7 +162,7 @@ app.post('/api/products', async (c) => {
         await c.env.BUCKET.put(key, imageFile.stream(), {
           httpMetadata: { contentType: imageFile.type || 'image/jpeg' }
         });
-        imageUrl = `/api/images/${key}`;
+        imageUrl = getR2Url(key, c);
       } else {
         console.warn('R2 BUCKET binding is missing. Image was not stored.');
       }
@@ -204,9 +229,10 @@ app.put('/api/products/:id', async (c) => {
     if (imageFile && imageFile instanceof File && imageFile.size > 0) {
       if (c.env.BUCKET) {
         // Clean old image from R2 if it exists
-        if (imageUrl && imageUrl.startsWith('/api/images/')) {
+        const oldKey = getR2KeyFromUrl(imageUrl, c.env);
+        if (oldKey) {
           try {
-            await c.env.BUCKET.delete(imageUrl.replace('/api/images/', ''));
+            await c.env.BUCKET.delete(oldKey);
           } catch (_) {}
         }
         
@@ -216,7 +242,7 @@ app.put('/api/products/:id', async (c) => {
         await c.env.BUCKET.put(key, imageFile.stream(), {
           httpMetadata: { contentType: imageFile.type || 'image/jpeg' }
         });
-        imageUrl = `/api/images/${key}`;
+        imageUrl = getR2Url(key, c);
       }
     }
 
@@ -261,12 +287,14 @@ app.delete('/api/products/:id', async (c) => {
     const product = productList[0];
     
     // If it has an R2 image, clean it up
-    if (product.imageUrl && product.imageUrl.startsWith('/api/images/') && c.env.BUCKET) {
-      const key = product.imageUrl.replace('/api/images/', '');
-      try {
-        await c.env.BUCKET.delete(key);
-      } catch (r2Err) {
-        console.error('Failed to delete image from R2:', r2Err);
+    if (product.imageUrl && c.env.BUCKET) {
+      const key = getR2KeyFromUrl(product.imageUrl, c.env);
+      if (key) {
+        try {
+          await c.env.BUCKET.delete(key);
+        } catch (r2Err) {
+          console.error('Failed to delete image from R2:', r2Err);
+        }
       }
     }
 
@@ -330,9 +358,10 @@ app.put('/api/farmer-info', async (c) => {
     if (farmerPhotoFile && farmerPhotoFile instanceof File && farmerPhotoFile.size > 0) {
       if (c.env.BUCKET) {
         // Clean old image from R2
-        if (imageUrl && imageUrl.startsWith('/api/images/')) {
+        const oldKey = getR2KeyFromUrl(imageUrl, c.env);
+        if (oldKey) {
           try {
-            await c.env.BUCKET.delete(imageUrl.replace('/api/images/', ''));
+            await c.env.BUCKET.delete(oldKey);
           } catch (_) {}
         }
         
@@ -341,7 +370,7 @@ app.put('/api/farmer-info', async (c) => {
         await c.env.BUCKET.put(key, farmerPhotoFile.stream(), {
           httpMetadata: { contentType: farmerPhotoFile.type || 'image/jpeg' }
         });
-        imageUrl = `/api/images/${key}`;
+        imageUrl = getR2Url(key, c);
       }
     }
 
@@ -349,9 +378,10 @@ app.put('/api/farmer-info', async (c) => {
     if (landPhotoFile && landPhotoFile instanceof File && landPhotoFile.size > 0) {
       if (c.env.BUCKET) {
         // Clean old image from R2
-        if (landImageUrl && landImageUrl.startsWith('/api/images/')) {
+        const oldKey = getR2KeyFromUrl(landImageUrl, c.env);
+        if (oldKey) {
           try {
-            await c.env.BUCKET.delete(landImageUrl.replace('/api/images/', ''));
+            await c.env.BUCKET.delete(oldKey);
           } catch (_) {}
         }
 
@@ -360,7 +390,7 @@ app.put('/api/farmer-info', async (c) => {
         await c.env.BUCKET.put(key, landPhotoFile.stream(), {
           httpMetadata: { contentType: landPhotoFile.type || 'image/jpeg' }
         });
-        landImageUrl = `/api/images/${key}`;
+        landImageUrl = getR2Url(key, c);
       }
     }
 
@@ -368,9 +398,10 @@ app.put('/api/farmer-info', async (c) => {
     if (coverVideoFile && coverVideoFile instanceof File && coverVideoFile.size > 0) {
       if (c.env.BUCKET) {
         // Clean old video from R2
-        if (coverVideoUrl && coverVideoUrl.startsWith('/api/images/')) {
+        const oldKey = getR2KeyFromUrl(coverVideoUrl, c.env);
+        if (oldKey) {
           try {
-            await c.env.BUCKET.delete(coverVideoUrl.replace('/api/images/', ''));
+            await c.env.BUCKET.delete(oldKey);
           } catch (_) {}
         }
 
@@ -379,7 +410,7 @@ app.put('/api/farmer-info', async (c) => {
         await c.env.BUCKET.put(key, coverVideoFile.stream(), {
           httpMetadata: { contentType: coverVideoFile.type || 'video/mp4' }
         });
-        coverVideoUrl = `/api/images/${key}`;
+        coverVideoUrl = getR2Url(key, c);
       }
     }
 
