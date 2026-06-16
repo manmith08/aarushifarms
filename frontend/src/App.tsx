@@ -472,12 +472,6 @@ function App() {
           </div>
 
           <div style={styles.footerCol}>
-            <h4 style={styles.footerHeading}>Operational Hours</h4>
-            <p style={styles.footerText}>Monday – Saturday: 7:00 AM – 6:00 PM</p>
-            <p style={styles.footerText}>Telangana & Major Indian Metro Cities</p>
-          </div>
-
-          <div style={styles.footerCol}>
             <h4 style={styles.footerHeading}>Contact Information</h4>
             <p style={styles.footerText}>WhatsApp Orders: +91 83748 52386</p>
             <p style={styles.footerText}>Direct Support: contact@aarushifarms.com</p>
